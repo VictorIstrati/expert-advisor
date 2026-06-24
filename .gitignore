@@ -1,0 +1,12 @@
+# Skill fetched via `npx skills add thomaspraun/mql-developer --copy`
+# (pinned in skills-lock.json; treat like node_modules — restore per machine)
+.claude/skills/mql-developer/
+
+# MetaEditor / MT5 build artifacts
+*.ex5
+*.ex4
+*.log
+
+# OS noise
+.DS_Store
+Thumbs.db
