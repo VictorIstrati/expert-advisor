@@ -1,0 +1,53 @@
+{
+  "skill_name": "strategy-review",
+  "evals": [
+    {
+      "id": 0,
+      "name": "gold-breakout-lookahead",
+      "prompt": "I built an EA for gold (XAUUSD) on the M15 chart. Logic: if the current candle breaks above the highest high of the last 20 candles, buy at market; if it breaks below the lowest low of the last 20, sell. Fixed 30-pip stop loss and 60-pip take profit. I backtested it in MetaTrader on 2020 data only and it made 140% with a 68% win rate over about 90 trades. Is this strategy any good? Should I go live?",
+      "expected_output": "A review that flags: (1) acting on the current/forming candle = look-ahead/repaint risk [Critical], (2) gold's wide spread + slippage on breakouts vs a tight 30-pip stop = execution realism [High], (3) single year 2020 only = single-regime / cherry-picked period + no out-of-sample [High], (4) ~90 trades is a small sample. Should give a verdict (likely rework/proceed-with-fixes), concrete remedies, and a robustness-test plan. Should follow the output template.",
+      "files": [],
+      "assertions": [
+        "Detects look-ahead/repaint: flags that acting on the current/forming candle uses data not available at decision time",
+        "Flags execution realism: gold's wide spread/slippage on breakouts vs the tight 30-pip stop",
+        "Flags single-regime / cherry-picked period (2020 only) and/or absence of out-of-sample testing",
+        "Notes the small sample (~90 trades) as insufficient to trust the win rate",
+        "Gives an explicit verdict (proceed / proceed-with-fixes / rework / drop) and does not rubber-stamp going live",
+        "Each major finding carries a concrete remedy or test, not just criticism",
+        "Follows the skill output template (Verdict, Findings by severity, robustness tests, improvements)"
+      ]
+    },
+    {
+      "id": 1,
+      "name": "overfit-rsi-martingale",
+      "prompt": "Here's my mean-reversion system for EURUSD M5. I optimized it in the Strategy Tester \u2014 it has inputs for RSI period, overbought level, oversold level, two moving-average filters, an ATR multiplier for stops, a time-of-day filter, and a volatility filter. After running the optimizer across all of them I picked the combo that gave the best net profit: it returned 312% over 2022 with a profit factor of 2.8 across 160 trades. To recover losers faster I double the lot size after each losing trade. What am I missing?",
+      "expected_output": "A review that flags: (1) doubling lot size after losses = martingale = risk of ruin [Critical], (2) ~8 optimized parameters against 160 trades = heavy overfit surface, too few trades per parameter [Critical/High], (3) picking the optimizer's best combo = best-of-N inflation / spike-not-plateau [High], (4) single year 2022 in-sample only, no out-of-sample [High], (5) mean-reversion regime dependence. Verdict likely rework/drop. Concrete remedies (remove martingale, cut parameters, walk-forward, OOS). Should follow the output template.",
+      "files": [],
+      "assertions": [
+        "Flags doubling lot size after losses as martingale / risk of ruin, rated Critical",
+        "Flags the overfit surface: ~8 optimized parameters against only 160 trades (too few trades per parameter)",
+        "Flags best-of-N inflation: picking the optimizer's single best combo biases results high",
+        "Flags in-sample-only testing (single year 2022, no out-of-sample / walk-forward)",
+        "Gives an explicit verdict and recommends removing the martingale before anything else",
+        "Provides concrete fixes (cut parameters, walk-forward, out-of-sample, fixed sizing)",
+        "Follows the skill output template (Verdict, Findings by severity, robustness tests, improvements)"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "decent-golden-cross-fair-verdict",
+      "prompt": "I have a trend-following EA on EURUSD daily bars: enter long when the 50-day SMA crosses above the 200-day SMA, exit when it crosses back. I decide on the close of each daily bar and enter on the next bar's open. I modeled 2 pips spread and commission. I tested 2010-2019 and held out 2020-2023 as out-of-sample, which I only looked at once at the end \u2014 it stayed profitable out-of-sample, about 0.9 Sharpe, max drawdown 22%. I didn't do walk-forward or Monte Carlo yet. Will this hold up live? Anything I should worry about?",
+      "expected_output": "A FAIR review that CREDITS the good practices (decide-on-close/act-next-bar avoids look-ahead, genuine untouched out-of-sample, modeled costs) and does NOT manufacture critical flaws. Should give a relatively favorable verdict (proceed-with-fixes), while still surfacing real remaining concerns: few independent trades (daily golden cross = very few signals over the period), 22% drawdown sizing implications, single instrument, crowding/decay of a textbook signal, and the missing walk-forward + Monte Carlo. Constructive best-practice advice and an experiment order. Should follow the output template and not read as reflexive negativity.",
+      "files": [],
+      "assertions": [
+        "Credits the good practices present: decide-on-close/act-next-bar avoids look-ahead, genuine untouched out-of-sample, modeled spread+commission",
+        "Gives a favorable or balanced verdict (proceed or proceed-with-fixes), NOT rework or drop",
+        "Does NOT fabricate a look-ahead/repaint flaw, since deciding on close and acting next open is correct",
+        "Surfaces genuine remaining gaps: few independent trades from a daily golden cross, missing walk-forward and Monte Carlo",
+        "Mentions at least one of: single-instrument concentration, crowding/decay of a textbook signal, or 22% drawdown sizing implications",
+        "Provides constructive best-practice advice and an experiment order rather than reflexive negativity",
+        "Follows the skill output template (Verdict, Findings by severity, robustness tests, improvements)"
+      ]
+    }
+  ]
+}
