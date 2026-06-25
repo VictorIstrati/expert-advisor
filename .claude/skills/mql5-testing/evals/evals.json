@@ -1,0 +1,26 @@
+{
+  "skill_name": "mql5-testing",
+  "evals": [
+    {
+      "id": 1,
+      "name": "test-a-pure-class",
+      "prompt": "I have an MQL5 class CRiskManager in Include/BreakoutEA/RiskManager.mqh with a method double LotForTrade(double equity, double riskPercent, double stopPoints, double tickValue). Set me up to unit-test it in MetaTrader 5 — where do the files go and write me a first couple of tests, including the edge case where stopPoints is 0.",
+      "expected_output": "Creates Include/BreakoutEA/Testing/Asserts.mqh (or copies the bundled one), a Suites/RiskManagerTests.mqh exposing RunRiskManagerTests() that includes the class and uses ASSERT_NEAR (not ==) for the lot math plus a zero-stop edge case, and a Scripts/BreakoutEA/RunUnitTests.mq5 runner that includes the suite and calls it in OnStart() then TestSummary(). Explains the file locations and how to run it.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "name": "how-to-test-mql5-no-framework",
+      "prompt": "What's the simplest way to write unit tests for my MetaTrader 5 EA logic without installing any third-party testing framework? I want to run them quickly while I develop.",
+      "expected_output": "Explains the Script (OnStart) runner + dependency-free assert helpers approach, where files live (Include for suites/helpers, Scripts for the runner), the never-compare-doubles-with-== / ASSERT_NEAR rule, and the red-green loop reading the Experts journal. Should NOT recommend a heavy external framework, and should note designing pure units so tests need no ticks.",
+      "files": []
+    },
+    {
+      "id": 3,
+      "name": "double-comparison-trap",
+      "prompt": "My MQL5 test keeps failing even though the computed price looks identical to the expected one: if(price == expected) ... Why, and how should I assert it in a test instead?",
+      "expected_output": "Identifies floating-point rounding as the cause (doubles are not bit-equal under ==), and recommends a tolerance comparison (MathAbs(a-b) <= tol) via an AssertNear-style helper rather than ==. Bonus: ties it to normalizing prices and choosing a sensible tolerance (e.g. relative to _Point).",
+      "files": []
+    }
+  ]
+}

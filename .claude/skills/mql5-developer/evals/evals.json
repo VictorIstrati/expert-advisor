@@ -1,0 +1,40 @@
+{
+  "skill_name": "mql5-developer",
+  "evals": [
+    {
+      "id": 1,
+      "name": "ema-crossover-ea",
+      "prompt": "I'm building an MT5 expert advisor. Write a complete .mq5 EA that goes long when the 50 EMA crosses above the 200 EMA and closes/reverses on the opposite cross, on whatever symbol and timeframe it's attached to. Risk 1% of account equity per trade with a stop loss at 1.5x ATR(14), and a take profit at 2x the stop distance. Give it a magic number and a basic max-spread filter. I'll compile it in MetaEditor.",
+      "expected_output": "A single compile-ready .mq5 EA. Should use CTrade, create the iMA/iATR indicator handles once in OnInit and read them with CopyBuffer (not per-tick handle creation), detect the symbol filling mode via SYMBOL_FILLING_MODE, compute lot size from 1% equity risk and the ATR stop distance, normalize prices/volumes, set a magic number, and apply a spread filter. No MQL4-style OrderSend.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "name": "rsi-color-indicator",
+      "prompt": "Create an MT5 custom indicator (.mq5) for a separate window that plots RSI(14) and draws the line green when RSI is below 30, red when it's above 70, and a neutral gray otherwise. It should redraw efficiently as new bars come in, not recompute the whole history every tick.",
+      "expected_output": "A separate-window custom indicator using indicator buffers + a color buffer (DRAW_COLOR_LINE), with OnCalculate using prev_calculated for incremental recalculation, correct buffer/plot property declarations, and the three color zones mapped via the color index buffer.",
+      "files": []
+    },
+    {
+      "id": 3,
+      "name": "review-buggy-ontick",
+      "prompt": "Review this part of my MT5 EA. It compiles and works in the Strategy Tester, but live it sometimes gets order rejections and the stop-loss logic seems off on EURUSD. What's wrong and how should I fix it?\n\n```mql5\nvoid OnTick()\n{\n   int maHandle = iMA(_Symbol, _Period, 20, 0, MODE_EMA, PRICE_CLOSE);\n   double ma[];\n   CopyBuffer(maHandle, 0, 0, 2, ma);\n   double price = SymbolInfoDouble(_Symbol, SYMBOL_ASK);\n   if(price == ma[0])\n      return;\n   if(price > ma[0])\n   {\n      double sl = price - 20 * 0.0001;\n      MqlTradeRequest req; MqlTradeResult res;\n      ZeroMemory(req);\n      req.action   = TRADE_ACTION_DEAL;\n      req.symbol   = _Symbol;\n      req.volume   = 0.1;\n      req.type     = ORDER_TYPE_BUY;\n      req.price    = price;\n      req.sl       = sl;\n      req.type_filling = ORDER_FILLING_FOK;\n      OrderSend(req, res);\n   }\n}\n```",
+      "expected_output": "A review identifying the key MT5 bugs: creating the iMA handle every tick (should be created once in OnInit and reused), comparing doubles with == (use tolerance/NormalizeDouble), hardcoded 0.0001 pip math that breaks on 5-digit/non-forex symbols (derive from _Point/_Digits), hardcoded ORDER_FILLING_FOK instead of detecting SYMBOL_FILLING_MODE, missing NormalizeDouble on price/sl, and not checking the OrderSend return / retcode. Ideally recommends CTrade. Bonus: notes stops-level constraint.",
+      "files": []
+    },
+    {
+      "id": 4,
+      "name": "webrequest-trade-notifications",
+      "prompt": "I want my MT5 EA to POST a JSON notification to my Node.js server every time it opens or closes a trade, with fields like symbol, order type, lots, price, and profit. The server endpoint is http://localhost:3000/api/trades. Write the WebRequest + JSON-building code for MT5, tell me exactly what setup I need to make WebRequest work, and include error handling/retries.",
+      "expected_output": "MT5 WebRequest POST code with manually-built JSON (no native JSON in MQL5), the char[] body + headers, and result/status-code handling. Must mention whitelisting the URL in Tools > Options > Expert Advisors, that WebRequest is synchronous/blocking and unavailable in indicators and the Strategy Tester, and include retry/backoff on network errors. Bonus: a reusable helper/class and where to call it (OnTradeTransaction or after a trade).",
+      "files": []
+    },
+    {
+      "id": 5,
+      "name": "backtest-ontester-walkforward",
+      "prompt": "Help me set up a proper backtest for my MT5 trend-following EA. I want a custom optimization criterion that favors a high profit factor but penalizes drawdown, and a walk-forward plan so I'm not overfitting. Give me the OnTester() code and explain which Strategy Tester settings and modeling modes to use.",
+      "expected_output": "An OnTester() implementation returning a custom score combining TesterStatistics() metrics (e.g. profit factor, max drawdown, trade count) with a sensible penalty/guard for too-few trades. Plus guidance on Strategy Tester modeling modes (Open Prices Only for fast iteration, then Every Tick Based On Real Ticks), a concrete walk-forward methodology (in-sample optimize / out-of-sample validate, rolling windows, walk-forward efficiency), and concrete anti-overfitting advice.",
+      "files": []
+    }
+  ]
+}
