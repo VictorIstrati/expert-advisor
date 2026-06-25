@@ -9,7 +9,8 @@ argument-hint: [optional context]
 
 # Git Commit
 
-Create atomic commits following the conventions in this skill.
+Create atomic commits following the conventions in this skill. Each commit is one
+logical change, with a message that explains what and why.
 
 ## Progress Checklist
 
@@ -30,14 +31,18 @@ git status && git diff && git diff --cached && git log --oneline -5
 
 ## Step 2: Group into Atomic Commits
 
-Group related changes. Each commit = one logical change.
+Group related changes. Each commit = one logical change. If you can't summarize a
+group in a 50-character subject, it's probably two commits.
+
+✅ Separate commits: add a filter → fix a bug in it → update its tests.
+❌ One commit mixing: add filter + unrelated formatting + docs.
 
 ## Step 3: For Each Atomic Commit
 
 1. **Stage specific files** (NEVER `git add .` or `git add -A`):
 
    ```bash
-   git add path/to/file1.ts path/to/file2.ts
+   git add Include/BreakoutEA/RangeCalculator.mqh
    ```
 
 2. **Verify staged changes**:
@@ -59,33 +64,56 @@ Group related changes. Each commit = one logical change.
 
 ## Commit Rules
 
-- **Subject**: 50 chars max, imperative mood, capitalized, no period
-- **Types**: feat, fix, refactor, perf, test, docs, style, build, ci, chore
-- **Body**: 72 char wrap, explain what/why not how
-- **NO attribution**: Never add Co-Authored-By or AI mentions
-- **NO filler phrases**: Never add "for better consistency", "following best practices", "to improve maintainability", or similar generic justifications that add no specific value
+- **Subject**: 50 chars max (72 hard limit), imperative mood, capitalized, no period.
+  Test: "If applied, this commit will **<subject>**."
+- **Blank line** between subject and body.
+- **Body**: wrap at 72 chars; explain *what* and *why*, not *how* (the code shows how).
+  Optional for trivial changes.
+- **Types**: `feat`, `fix`, `refactor`, `perf`, `test`, `docs`, `style`, `build`, `ci`, `chore`.
+- **Footer** (optional): `Resolves: #123`, `Fixes: #456`, `Related to: #789`.
+- **NO attribution**: never add `Co-Authored-By` or any AI/automation mention.
+- **NO emoji** in commit messages.
+- **NO filler phrases**: avoid "for better consistency", "following best practices",
+  "to improve maintainability", or other generic justifications that add no specific value.
+
+## Before Committing
+
+- [ ] Entry point compiles in MetaEditor (F7) with 0 errors, 0 warnings
+- [ ] Unit tests pass (`RunUnitTests.mq5` reports `ALL TESTS PASSED`)
+- [ ] No leftover debug `Print()` statements or commented-out code
+- [ ] No build artifacts staged (`.ex5` are git-ignored, rebuilt on compile)
+- [ ] Code follows the project's MQL5 conventions (see CLAUDE.md)
 
 ## Examples
 
-**Input**: Modified auth service to fix token bug
-**Output**:
+**Simple (no body):**
 
 ```
-fix: Correct token expiration check in auth service
-
-The previous implementation incorrectly compared timestamps,
-causing premature session expiration.
+fix: Correct pip-to-point conversion on 5-digit quotes
 ```
 
-**Input**: Added new validation function + tests
-**Output** (2 commits):
+**Feature with explanation:**
 
 ```
-feat: Add ownership percentage validation
+feat: Add OCO straddle order placement
+
+Place a buy-stop above and a sell-stop below the computed range on
+each new closed bar, with an ATR-based stop and a 2:1 take profit.
+Levels are normalized to the symbol digits and validated against
+SYMBOL_TRADE_STOPS_LEVEL so the broker does not reject them; the
+opposite leg is cancelled once one side fills.
+
+Resolves: #12
+```
+
+**Logic + tests (two commits):**
+
+```
+refactor: Extract range logic into RangeCalculator
 ```
 
 ```
-test: Add tests for ownership percentage validation
+test: Add RangeCalculator unit tests
 ```
 
 ## User Context
