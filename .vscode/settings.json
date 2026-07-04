@@ -1,0 +1,43 @@
+{
+    // ============ MQL Tools: compile + run ============
+    // (These can live here or in your User settings; here keeps the project self-contained.)
+    "mql_tools.Metaeditor.Metaeditor5Dir": "C:/Program Files/MetaTrader 5/MetaEditor64.exe",
+    "mql_tools.Terminal.Terminal5Dir": "C:/Program Files/MetaTrader 5/terminal64.exe",
+    // Point at the MQL5 folder (NOT MQL5/Include) - MQL Tools appends "/Include" itself.
+    // Absolute path so compiling works even when this repo is opened on its own.
+    "mql_tools.Metaeditor.Include5Dir": "C:/Users/Desktop/AppData/Roaming/MetaQuotes/Terminal/D0E8209F77C8CF37AD8BF550E51FF075/MQL5",
+
+    // ============ IntelliSense: Microsoft C/C++ (MQL Tools' native integration) ============
+    "C_Cpp.intelliSenseEngine": "default",
+    "C_Cpp.default.compilerPath": "",
+    "C_Cpp.default.intelliSenseMode": "gcc-x64",
+    "C_Cpp.errorSquiggles": "disabled",
+    "C_Cpp.autocompleteAddParentheses": true,
+    "C_Cpp.default.includePath": [
+        "${workspaceFolder}/**",
+        "${workspaceFolder}/Include",
+        "C:/Users/Desktop/AppData/Roaming/MetaQuotes/Terminal/D0E8209F77C8CF37AD8BF550E51FF075/MQL5/Include"
+    ],
+    // This header is what gives full MQL5 API autocomplete. Update the version
+    // number if the MQL Tools extension updates (l-i-v.mql-tools-X.Y.Z).
+    "C_Cpp.default.forcedInclude": [
+        "c:\\Users\\Desktop\\.vscode\\extensions\\l-i-v.mql-tools-2.2.0\\data\\mql5_en.mqh"
+    ],
+
+    // ============ File handling ============
+    "files.associations": {
+        "*.mqh": "cpp",
+    },
+    // Hide compiled binaries and MQL Tools' temp files from the explorer.
+    "files.exclude": {
+        "**/*.ex4": true,
+        "**/*.ex5": true,
+        "**/*_@!!@.mq4": true,
+        "**/*_@!!@.mq5": true,
+        "**/*_@!!@.mqh": true,
+        "**/*_@!!@.log": true
+    },
+
+    // MetaEditor's native indentation is 3 spaces.
+    "editor.tabSize": 3
+}
